@@ -7,7 +7,9 @@ jmp start
     %include "data.inc"
     %include "video.inc"
     %include "level.inc"
-    %include "macros.inc"
+    %include "sprite.inc"
+    %include "camera.inc"
+    %include "buffer.inc"
 
 start:
     ; Initialize segment registers.

@@ -102,3 +102,11 @@ BUFFER_PARAGRAPHS   equ 0FA0h       ; 4000 paragraphs * 16 = 64,000 bytes
 PROGRAM_PARAGRAPHS  equ 1000h       ; 4096 paragraphs = 64 KB kept for the .COM
 BUFFER_WORDS        equ 32000       ; 64,000 bytes / 2 (STOSW and MOVSW use words)
 MAX_HERO_X          equ 304         ; 320 - 16: rightmost position that fits
+
+; Hero forms and hitbox dimensions
+HERO_START_Y        equ 144         ; Row 9 * 16 (ground is rows 10 and 11)
+HERO_FORM_SMALL     equ 0
+HERO_FORM_SUPER     equ 1
+HERO_HITBOX_W       equ 12
+HERO_SMALL_H        equ 16
+HERO_SUPER_H        equ 32

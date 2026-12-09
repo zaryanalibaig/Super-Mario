@@ -27,9 +27,9 @@ drawsprite:
     mov word [bp-4], 32         ; tall sprite (Super Mario)
 
 .row_loop:
-    cmp dx, VIEW_HEIGHT         ; row below the visible area?
-    jge .skip_row
-    cmp dx, VIEW_HEIGHT         ; row below the visible area?
+    cmp dx, 0         ; row above the screen
+    jl .skip_row
+    cmp dx, VIEW_HEIGHT         ; row below the visible area
     jge .skip_row
     mov bx, dx                  ; BX = y * 320 = y*256 + y*64
     shl bx, 8
@@ -80,6 +80,7 @@ drawsprite:
     pop bx
     pop ax
     mov sp, bp
+    pop bp
     ret 8
 
 hero_stand1:
