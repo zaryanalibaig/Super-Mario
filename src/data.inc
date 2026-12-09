@@ -42,9 +42,19 @@ msg_alloc_failed    db 'Frame buffer allocation failed.', 13, 10, '$'
 
 
 camera_x        dw 0                ; world x of the left edge of the screen
-hero_x          dw HERO_START_X     ; Mario's WORLD x (whole pixels)
-hero_vx         dw 0                ; horizontal speed
+hero_x          dw HERO_START_X     ; Mario's WORLD x (whole pixels, high word of 16.8)
+hero_x_frac     db 0                ; Mario's WORLD x fraction (1/256 px)
+hero_y          dw HERO_START_Y     ; Mario's WORLD y (whole pixels, high word of 16.8)
+hero_y_frac     db 0                ; Mario's WORLD y fraction (1/256 px)
+hero_vx         dw 0                ; horizontal velocity (signed 8.8 fixed point)
+hero_vy         dw 0                ; vertical velocity (signed 8.8 fixed point)
 hero_face       dw 0                ; 0 = facing right, 1 = facing left
+hero_prev_y_feet dw HERO_START_Y + HERO_SMALL_H ; previous frame bottom Y (stomp check)
+hero_on_ground  db 1                ; 1 = standing on solid ground, 0 = airborne
+hero_form       db HERO_FORM_SMALL  ; 0 = Small Mario (16x16), 1 = Super Mario (16x32)
+hero_invuln_timer db 0              ; invulnerability frames remaining after hit
+hero_stomp_chain db 0               ; consecutive stomps without touching ground
+hero_jump_lock  db 0                ; 1 = Space already triggered jump until released
 
 LEVEL_PIXEL_WIDTH   equ LEVEL_WIDTH * TILE_WIDTH
 MAX_CAMERA_X        equ LEVEL_PIXEL_WIDTH - SCREEN_WIDTH

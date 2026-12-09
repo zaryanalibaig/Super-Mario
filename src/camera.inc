@@ -21,22 +21,41 @@ update_camera:
     cmp [hero_x], ax
     jge .right_wall
     mov [hero_x], ax                ; clamp to left screen edge
+    mov byte [hero_x_frac], 0
     mov word [hero_vx], 0
 .right_wall:
     cmp word [hero_x], WORLD_MAX_X
     jle .done
     mov word [hero_x], WORLD_MAX_X
+    mov byte [hero_x_frac], 0
     mov word [hero_vx], 0
 .done:
     pop ax
     ret
 
 
+; Name:      reset_view
+; Purpose:   reset camera and all hero position, velocity, and state fields
+;            to level-start defaults (Small Mario, HP = 1).
+; Inputs:    none
+; Outputs:   none
+; Registers: none changed
 reset_view:
     mov word [camera_x], 0
     mov word [hero_x], HERO_START_X
+    mov byte [hero_x_frac], 0
+    mov word [hero_y], HERO_START_Y
+    mov byte [hero_y_frac], 0
     mov word [hero_vx], 0
+    mov word [hero_vy], 0
     mov word [hero_face], 0
+    mov word [hero_prev_y_feet], HERO_START_Y + HERO_SMALL_H
+    mov byte [hero_on_ground], 1
+    mov byte [hero_form], HERO_FORM_SMALL
+    mov byte [mario_health], STARTING_HEALTH
+    mov byte [hero_invuln_timer], 0
+    mov byte [hero_stomp_chain], 0
+    mov byte [hero_jump_lock], 0
     ret
 
 
