@@ -10,6 +10,9 @@ jmp start
     %include "sprite.inc"
     %include "camera.inc"
     %include "buffer.inc"
+    %include "keyboard.inc"
+    %include "physics.inc"
+    %include "collis~1.inc"
 
 start:
     ; Initialize segment registers.
@@ -22,6 +25,105 @@ start:
     call Validate_map
     mov ax, 0x0013              ; VGA mode 13h
     int 0x10
+
+    ; --- Module 7 + Module 9 interactive loop (boots straight into level) ---
+    call alloc_buffer
+    jnc .buffer_ok
+    jmp .alloc_failed
+.buffer_ok:
+
+    call install_keyboard
+    call reset_map
+    call reset_view
+
+    push es
+    mov ax, 0040h
+    mov es, ax
+    mov ax, [es:006Ch]
+    mov [temp_last_tick], ax
+    pop es
+
+.physics_test_loop:
+    ; 1. Wait for next BIOS timer tick (0040h:006Ch, ~18.2 Hz)
+    push es
+    mov ax, 0040h
+    mov es, ax
+.wait_tick:
+    mov ax, [es:006Ch]
+    cmp ax, [temp_last_tick]
+    je .wait_tick
+    mov [temp_last_tick], ax
+    pop es
+
+    ; 2. Read real-time multi-key state from INT 09h key_state table
+    cmp byte [key_state + KEY_ESCAPE], 0
+    je .check_reset_key
+    jmp ExitToDos
+.check_reset_key:
+    cmp byte [key_state + 13h], 0   ; R key
+    je .run_physics
+    call reset_view
+
+.run_physics:
+    call sync_input_keys
+    call update_player_physics
+    call move_hero_x
+    call move_hero_y
+    call check_world_events
+
+    ; Temporary pit/flag reset until Modules 14-15 Death/Win states are added
+    cmp byte [hero_pit_died], 0
+    jne .temp_reset_level
+    cmp byte [hero_flag_touched], 0
+    je .after_events
+.temp_reset_level:
+    call reset_map
+    call reset_view
+.after_events:
+
+    call update_camera
+
+    ; 3. Render into off-screen frame buffer and present
+    mov al, COLOR_BLACK
+    call clear_buffer
+    push es
+    mov es, [frame_seg]
+    call drawLevel_scrolled
+
+    mov ax, [hero_x]
+    sub ax, [camera_x]
+    push ax                         ; screen x
+    push word [hero_y]              ; screen y
+    push word hero_stand1           ; sprite
+    push word [hero_face]           ; flags (mirror bit 0)
+    call drawsprite
+    pop es
+
+    call wait_retrace
+    call present_buffer
+    jmp .physics_test_loop
+
+.alloc_failed:
+    call restore_keyboard
+    mov ax, 0x0003
+    int 0x10
+    mov dx, msg_alloc_failed
+    mov ah, 09h
+    int 0x21
+    mov ax, 0x4c01
+    int 0x21
+
+ExitToDos:
+    call restore_keyboard
+    mov ax, 0x0003
+    int 0x10
+
+    mov ax, 0x4c00
+    int 0x21
+
+
+; Preserved Module 2 & 3 startup verification routine (call if needed)
+run_legacy_tests:
     mov ax, 0xA000
     mov es, ax
     xor si, si                  ; SI = colour number 0..15
@@ -63,13 +165,4 @@ colour_test_loop:
     ; Wait for a key
     mov ah, 0
     int 0x16
-
-
-    jmp ExitToDos
-
-ExitToDos:
-    mov ax, 0x0003
-    int 0x10
-
-    mov ax, 0x4c00
-    int 0x21
+    ret

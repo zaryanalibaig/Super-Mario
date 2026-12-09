@@ -110,3 +110,42 @@ HERO_FORM_SUPER     equ 1
 HERO_HITBOX_W       equ 12
 HERO_SMALL_H        equ 16
 HERO_SUPER_H        equ 32
+
+; Physics constants (8.8 fixed point, ~30 FPS reference)
+WALK_ACCEL          equ 0020h       ; 0.125 px/frame
+BRAKE_ACCEL         equ 0040h       ; 0.25 px/frame (reversing direction)
+FRICTION            equ 0010h       ; 0.0625 px/frame
+MAX_WALK_SPEED      equ 0180h       ; 1.5 px/frame
+MAX_RUN_SPEED       equ 0280h       ; 2.5 px/frame
+GRAVITY             equ 0040h       ; 0.25 px/frame
+JUMP_START_SPEED    equ 0FA80h      ; -5.5 px/frame
+JUMP_CUTOFF_SPEED   equ 0FE00h      ; -2.0 px/frame
+MAX_FALL_SPEED      equ 0400h       ; 4.0 px/frame
+STOMP_BOUNCE_SPEED  equ 0FD00h      ; -3.0 px/frame
+
+; Hero hitbox and collision constants
+HERO_HITBOX_OX      equ 2           ; horizontal offset of 12 px hitbox inside 16 px sprite
+
+; Flagpole zone scores
+FLAG_SCORE_TOP      equ 5000        ; rows 2-3
+FLAG_SCORE_4        equ 2000        ; row 4
+FLAG_SCORE_5        equ 800         ; row 5
+FLAG_SCORE_6_7      equ 400         ; rows 6-7
+FLAG_SCORE_BOT      equ 100         ; row 8+
+
+; Tile solidness table indexed by tile code (0..12)
+; 0 = non-solid (sky, coin, flag pole), 1 = solid
+tile_solid:
+    db 0    ; 0  sky
+    db 1    ; 1  ground
+    db 1    ; 2  brick
+    db 1    ; 3  ? block (coin)
+    db 1    ; 4  ? block (mushroom)
+    db 1    ; 5  empty block
+    db 1    ; 6  pipe top-left
+    db 1    ; 7  pipe top-right
+    db 1    ; 8  pipe body-left
+    db 1    ; 9  pipe body-right
+    db 1    ; 10 stair block
+    db 0    ; 11 coin
+    db 0    ; 12 flag pole

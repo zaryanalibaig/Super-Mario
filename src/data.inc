@@ -56,6 +56,23 @@ hero_invuln_timer db 0              ; invulnerability frames remaining after hit
 hero_stomp_chain db 0               ; consecutive stomps without touching ground
 hero_jump_lock  db 0                ; 1 = Space already triggered jump until released
 
+; Temporary test loop state (used until Phase 3 INT 09h / INT 08h are added)
+temp_last_tick  dw 0
+temp_hold_jump  db 0
+
+; KEYBOARD INTERRUPT DATA (Module 7)
+old_int09_off   dw 0
+old_int09_seg   dw 0
+key_state       times 128 db 0
+
+; COLLISION EVENT DATA (Module 10)
+hero_hit_block_flag db 0            ; 1 if head hit a solid block from below this frame
+hero_hit_block_col  dw 0            ; map column of block hit from below
+hero_hit_block_row  dw 0            ; map row of block hit from below
+hero_pit_died       db 0            ; 1 if Mario fell below VIEW_HEIGHT (192)
+hero_flag_touched   db 0            ; 1 if Mario overlapped TILE_FLAG_POLE
+hero_flag_points    dw 0            ; points earned for flagpole contact height
+
 LEVEL_PIXEL_WIDTH   equ LEVEL_WIDTH * TILE_WIDTH
 MAX_CAMERA_X        equ LEVEL_PIXEL_WIDTH - SCREEN_WIDTH
 WORLD_MAX_X         equ LEVEL_PIXEL_WIDTH - 16
