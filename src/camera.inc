@@ -60,6 +60,7 @@ reset_view:
 
 
 ; Locals: [bp-2] = first map column, [bp-4] = horizontal pixel offset
+; Locals: [bp-2] = first map column, [bp-4] = horizontal pixel offset
 drawLevel_scrolled:
     push bp
     mov bp, sp
@@ -89,37 +90,54 @@ drawLevel_scrolled:
     mov ax, si
     shl ax, 4
     push ax
-    call getTile
-    mov bx, ax
-    mov dl, [tile_colours + bx]
-    xor dh, dh
+    call getTile                    ; AX = tile code (0..12)
+    mov cx, ax                      ; CX = tile code
 
+    ; Compute unclipped screen X = di * 16 - [bp-4]
     mov ax, di
     shl ax, 4
-    sub ax, [bp-4]
-    mov bx, 16
-    cmp di, 0
-    jne .not_first
-    xor ax, ax
-    mov bx, 16
-    sub bx, [bp-4]                  ; trim left partial tile to screen edge
-    jmp .draw
-.not_first:
-    cmp di, VISIBLE_COLUMNS
-    jne .draw
-    mov bx, [bp-4]                  ; trim right edge to visible offset
-    test bx, bx
-    jz .next_col
+    sub ax, [bp-4]                  ; AX = screen_x (signed)
 
-.draw:
+    ; Compute screen Y = si * 16
+    mov dx, si
+    shl dx, 4                       ; DX = screen_y
+
+    ; Check if this tile has a sprite in tile_sprites
+    mov bx, cx
+    shl bx, 1
+    mov bx, [tile_sprites + bx]
+    test bx, bx
+    jz .draw_solid_sky
+
+    ; For transparent-edge tiles (coins, pipes, flagpole), fill sky behind first
+    cmp cx, TILE_COIN
+    je .fill_sky_behind
+    cmp cx, TILE_FLAG_POLE
+    je .fill_sky_behind
+    cmp cx, TILE_PIPE_TOP_LEFT
+    jb .draw_tile_sprite
+    cmp cx, TILE_PIPE_BODY_RIGHT
+    ja .draw_tile_sprite
+
+.fill_sky_behind:
     push ax
-    mov ax, si
-    shl ax, 4
-    push ax
-    push bx
-    push word 16
     push dx
-    call fill_rect
+    push bx
+    call .draw_sky_cell
+    pop bx
+    pop dx
+    pop ax
+
+.draw_tile_sprite:
+    push ax                         ; screen x (signed, clipped by drawsprite)
+    push dx                         ; screen y
+    push bx                         ; sprite address
+    push word 0                     ; flags = 0 (16x16, unmirrored)
+    call drawsprite
+    jmp .next_col
+
+.draw_solid_sky:
+    call .draw_sky_cell
 
 .next_col:
     inc di
@@ -141,4 +159,41 @@ drawLevel_scrolled:
     pop ax
     mov sp, bp
     pop bp
+    ret
+
+; Helper: safely draws clipped 16x16 sky rectangle at (AX = screen_x, DX = screen_y)
+.draw_sky_cell:
+    push ax
+    push bx
+    mov bx, 16                      ; default width = 16
+    cmp ax, 0
+    jge .check_right
+    add bx, ax                      ; trim left edge (AX is negative)
+    jle .sky_done
+    xor ax, ax
+    jmp .emit_rect
+.check_right:
+    cmp ax, SCREEN_WIDTH
+    jge .sky_done
+    push cx
+    mov cx, ax
+    add cx, bx
+    cmp cx, SCREEN_WIDTH
+    jle .width_ok
+    mov bx, SCREEN_WIDTH
+    sub bx, ax                      ; trim right edge
+.width_ok:
+    pop cx
+.emit_rect:
+    push ax                         ; clipped x
+    push dx                         ; y
+    push bx                         ; clipped width
+    push word 16                    ; height
+    mov al, [tile_colours]          ; sky colour (0x0B)
+    xor ah, ah
+    push ax
+    call fill_rect
+.sky_done:
+    pop bx
+    pop ax
     ret
