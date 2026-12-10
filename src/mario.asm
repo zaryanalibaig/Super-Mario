@@ -13,6 +13,7 @@ jmp start
     %include "keyboard.inc"
     %include "physics.inc"
     %include "collis~1.inc"
+    %include "enemies.inc"
 
 start:
     ; Initialize segment registers.
@@ -35,6 +36,7 @@ start:
     call install_keyboard
     call reset_map
     call reset_view
+    call reset_enemies
 
 .physics_test_loop:
     ; 1. Pace loop at ~35 FPS (two 70 Hz VGA vertical retraces = ~28.5 ms/frame)
@@ -49,22 +51,34 @@ start:
     cmp byte [key_state + 13h], 0   ; R key
     je .run_physics
     call reset_view
+    call reset_enemies
 
 .run_physics:
     call sync_input_keys
     call update_player_physics
     call move_hero_x
     call move_hero_y
+    call update_enemies
+    call resolve_hero_enemies
+
+    cmp byte [hero_invuln_timer], 0
+    je .after_invuln
+    dec byte [hero_invuln_timer]
+.after_invuln:
+
     call check_world_events
 
-    ; Temporary pit/flag reset until Modules 14-15 Death/Win states are added
+    ; Temporary death/win reset until Modules 14-15 Death/Win states are added
     cmp byte [hero_pit_died], 0
     jne .temp_reset_level
     cmp byte [hero_flag_touched], 0
+    jne .temp_reset_level
+    cmp byte [hero_died_flag], 0
     je .after_events
 .temp_reset_level:
     call reset_map
     call reset_view
+    call reset_enemies
 .after_events:
 
     call update_camera
@@ -75,7 +89,15 @@ start:
     push es
     mov es, [frame_seg]
     call drawLevel_scrolled
+    pop es
+    call draw_enemies
 
+    ; Blink Mario on alternate frames while invulnerable
+    test byte [hero_invuln_timer], 1
+    jnz .present_frame
+
+    push es
+    mov es, [frame_seg]
     mov ax, [hero_x]
     sub ax, [camera_x]
     push ax                         ; screen x
@@ -85,6 +107,7 @@ start:
     call drawsprite
     pop es
 
+.present_frame:
     call present_buffer
     jmp .physics_test_loop
 

@@ -73,6 +73,81 @@ hero_pit_died       db 0            ; 1 if Mario fell below VIEW_HEIGHT (192)
 hero_flag_touched   db 0            ; 1 if Mario overlapped TILE_FLAG_POLE
 hero_flag_points    dw 0            ; points earned for flagpole contact height
 
+; ENEMY & SHELL DATA (Module 11)
+hero_died_flag      db 0            ; 1 if Mario was killed by an enemy this frame
+
+; Enemy record layout (16 bytes = ENEMY_REC_SIZE):
+ENEMY_TYPE          equ 0           ; db: ENEMY_NONE / ENEMY_GOOMBA / ENEMY_KOOPA
+ENEMY_STATE         equ 1           ; db: ESTATE_*
+ENEMY_X             equ 2           ; dw: world X (whole pixels)
+ENEMY_X_FRAC        equ 4           ; db: world X fraction (1/256 px)
+ENEMY_DIR           equ 5           ; db: DIR_RIGHT (0) or DIR_LEFT (1)
+ENEMY_Y             equ 6           ; dw: world Y (whole pixels)
+ENEMY_Y_FRAC        equ 8           ; db: world Y fraction (1/256 px)
+ENEMY_GRACE         equ 9           ; db: frames remaining where shell ignores Mario
+ENEMY_VY            equ 10          ; dw: vertical velocity (signed 8.8)
+ENEMY_SPEED         equ 12          ; dw: horizontal speed magnitude (unsigned 8.8)
+ENEMY_TIMER         equ 14          ; dw: flat Goomba countdown timer
+
+enemies_table:      times (MAX_ENEMIES * ENEMY_REC_SIZE) db 0
+
+; Initial enemy placements (4 Goombas, 2 Koopas; ground top is Y = 144)
+; Format: db type, state | dw x | db x_frac, dir | dw y | db y_frac, grace | dw vy, speed, timer
+initial_enemies:
+    ; 1. Goomba at col 10 (x=160) walking left
+    db ENEMY_GOOMBA, ESTATE_SLEEP
+    dw 160
+    db 0, DIR_LEFT
+    dw 144
+    db 0, 0
+    dw 0, GOOMBA_SPEED, 0
+
+    ; 2. Goomba at col 14 (x=224) walking left (pairs with #1 for stomp chain)
+    db ENEMY_GOOMBA, ESTATE_SLEEP
+    dw 224
+    db 0, DIR_LEFT
+    dw 144
+    db 0, 0
+    dw 0, GOOMBA_SPEED, 0
+
+    ; 3. Goomba at col 21 (x=336) walking right (walks off Pit 1 ledge at col 24)
+    db ENEMY_GOOMBA, ESTATE_SLEEP
+    dw 336
+    db 0, DIR_RIGHT
+    dw 144
+    db 0, 0
+    dw 0, GOOMBA_SPEED, 0
+
+    ; 4. Koopa at col 36 (x=576) walking left
+    db ENEMY_KOOPA, ESTATE_SLEEP
+    dw 576
+    db 0, DIR_LEFT
+    dw 144
+    db 0, 0
+    dw 0, KOOPA_SPEED, 0
+
+    ; 5. Goomba at col 39 (x=624) walking left (target for kicked Koopa shell)
+    db ENEMY_GOOMBA, ESTATE_SLEEP
+    dw 624
+    db 0, DIR_LEFT
+    dw 144
+    db 0, 0
+    dw 0, GOOMBA_SPEED, 0
+
+    ; 6. Koopa at col 48 (x=768) walking left (turns at Pit 2 and stairs)
+    db ENEMY_KOOPA, ESTATE_SLEEP
+    dw 768
+    db 0, DIR_LEFT
+    dw 144
+    db 0, 0
+    dw 0, KOOPA_SPEED, 0
+
+    ; Slots 7-8 unused
+    times (2 * ENEMY_REC_SIZE) db 0
+
+stomp_points_table:
+    dw 100, 200, 400, 500, 800, 1000, 2000, 4000, 5000, 8000
+
 LEVEL_PIXEL_WIDTH   equ LEVEL_WIDTH * TILE_WIDTH
 MAX_CAMERA_X        equ LEVEL_PIXEL_WIDTH - SCREEN_WIDTH
 WORLD_MAX_X         equ LEVEL_PIXEL_WIDTH - 16

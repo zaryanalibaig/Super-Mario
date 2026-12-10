@@ -126,6 +126,34 @@ STOMP_BOUNCE_SPEED  equ 0FD00h      ; -3.0 px/frame
 ; Hero hitbox and collision constants
 HERO_HITBOX_OX      equ 2           ; horizontal offset of 12 px hitbox inside 16 px sprite
 
+; Enemy & shell constants (Module 11)
+MAX_ENEMIES         equ 8
+ENEMY_REC_SIZE      equ 16
+ENEMY_W             equ 16
+ENEMY_H             equ 16
+
+ENEMY_NONE          equ 0
+ENEMY_GOOMBA        equ 1
+ENEMY_KOOPA         equ 2
+
+ESTATE_DEAD         equ 0
+ESTATE_SLEEP        equ 1
+ESTATE_WALK         equ 2
+ESTATE_FLAT         equ 3
+ESTATE_SHELL_IDLE   equ 4
+ESTATE_SHELL_SLIDE  equ 5
+
+DIR_RIGHT           equ 0
+DIR_LEFT            equ 1
+
+GOOMBA_SPEED        equ 0080h       ; 0.5 px/frame
+KOOPA_SPEED         equ 00C0h       ; 0.75 px/frame
+SHELL_SLIDE_SPEED   equ 0300h       ; 3.0 px/frame
+
+FLAT_GOOMBA_FRAMES  equ 35          ; ~1 s at 35 FPS
+SHELL_GRACE_FRAMES  equ 8           ; frames shell ignores Mario after kick
+INVULN_FRAMES       equ 70          ; ~2 s invulnerability at 35 FPS
+
 ; Flagpole zone scores
 FLAG_SCORE_TOP      equ 5000        ; rows 2-3
 FLAG_SCORE_4        equ 2000        ; row 4
