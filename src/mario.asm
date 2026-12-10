@@ -91,6 +91,18 @@ start:
     push es
     mov es, [frame_seg]
     call drawLevel_scrolled
+    pop es
+
+    call draw_enemies
+
+    ; Blink Mario on alternate frames while invulnerable
+    test byte [hero_invuln_timer], 1
+    jz .render_hero
+    jmp .present_frame
+.render_hero:
+
+    push es
+    mov es, [frame_seg]
 
     ; --- Select hero sprite and draw flags (Small vs Super, Stand/Run/Jump) ---
     mov bx, [hero_face]             ; bit 0 = 0 (right) or 1 (left/mirrored)

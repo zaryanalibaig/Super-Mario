@@ -60,7 +60,6 @@ reset_view:
 
 
 ; Locals: [bp-2] = first map column, [bp-4] = horizontal pixel offset
-; Locals: [bp-2] = first map column, [bp-4] = horizontal pixel offset
 drawLevel_scrolled:
     push bp
     mov bp, sp

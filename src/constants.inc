@@ -112,11 +112,11 @@ HERO_SMALL_H        equ 16
 HERO_SUPER_H        equ 32
 
 ; Physics constants (8.8 fixed point, ~35 FPS reference)
-WALK_ACCEL          equ 0060h       ; 0.375 px/frame
+WALK_ACCEL          equ 0070h       ; 0.4375 px/frame
 BRAKE_ACCEL         equ 0080h       ; 0.50 px/frame (reversing direction)
 FRICTION            equ 0030h       ; 0.1875 px/frame
-MAX_WALK_SPEED      equ 0200h       ; 2.0 px/frame
-MAX_RUN_SPEED       equ 0300h       ; 3.0 px/frame
+MAX_WALK_SPEED      equ 0280h       ; 2.5 px/frame
+MAX_RUN_SPEED       equ 0380h       ; 3.5 px/frame
 GRAVITY             equ 0040h       ; 0.25 px/frame
 JUMP_START_SPEED    equ 0FA80h      ; -5.5 px/frame
 JUMP_CUTOFF_SPEED   equ 0FE00h      ; -2.0 px/frame

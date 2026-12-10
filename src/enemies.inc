@@ -153,8 +153,10 @@ update_enemies:
 .enemy_loop:
     mov al, [si + ENEMY_STATE]
     cmp al, ESTATE_DEAD
-    je .next_enemy
+    jne .check_pit
+    jmp .next_enemy
 
+.check_pit:
     ; Remove if fallen below visible map
     cmp word [si + ENEMY_Y], VIEW_HEIGHT
     jl .check_left_behind
@@ -171,13 +173,16 @@ update_enemies:
     jmp .next_enemy
 
 .check_sleep:
+    mov al, [si + ENEMY_STATE]
     cmp al, ESTATE_SLEEP
     jne .check_flat
     ; Activate when within 1 tile (16 px) of the visible screen's right edge
     mov ax, [camera_x]
     add ax, SCREEN_WIDTH + TILE_WIDTH
     cmp [si + ENEMY_X], ax
-    jg .next_enemy
+    jle .activate_enemy
+    jmp .next_enemy
+.activate_enemy:
     mov byte [si + ENEMY_STATE], ESTATE_WALK
     mov al, ESTATE_WALK
 
@@ -185,7 +190,9 @@ update_enemies:
     cmp al, ESTATE_FLAT
     jne .tick_grace
     dec word [si + ENEMY_TIMER]
-    jnz .next_enemy
+    jz .kill_flat
+    jmp .next_enemy
+.kill_flat:
     mov byte [si + ENEMY_STATE], ESTATE_DEAD
     jmp .next_enemy
 
@@ -196,12 +203,15 @@ update_enemies:
 
 .check_horiz:
     cmp al, ESTATE_SHELL_IDLE
-    je .apply_gravity               ; stationary shells only fall if airborne
+    jne .start_horiz                ; stationary shells only fall if airborne
+    jmp .apply_gravity
+.start_horiz:
 
     ; --- Horizontal movement (8.8 fixed point) ---
     mov ax, [si + ENEMY_SPEED]
     cmp byte [si + ENEMY_DIR], DIR_LEFT
-    je .move_left
+    jne .move_right
+    jmp .move_left
 
 .move_right:
     add [si + ENEMY_X_FRAC], al
@@ -247,9 +257,9 @@ update_enemies:
 
 .check_koopa_edge_right:
     cmp byte [si + ENEMY_TYPE], ENEMY_KOOPA
-    jne .apply_gravity
+    jne .done_right
     cmp byte [si + ENEMY_STATE], ESTATE_WALK
-    jne .apply_gravity
+    jne .done_right
     ; Only turn at ledge if currently supported by ground below center
     mov ax, [si + ENEMY_X]
     add ax, ENEMY_W / 2
@@ -259,13 +269,14 @@ update_enemies:
     push dx
     call is_tile_solid
     test ax, ax
-    jz .apply_gravity
+    jz .done_right
     push bx                         ; leading right edge
     push dx
     call is_tile_solid
     test ax, ax
-    jnz .apply_gravity
+    jnz .done_right
     mov byte [si + ENEMY_DIR], DIR_LEFT
+.done_right:
     jmp .apply_gravity
 
 .move_left:
@@ -388,10 +399,13 @@ update_enemies:
 .outer_pair:
     mov al, [si + ENEMY_STATE]
     cmp al, ESTATE_DEAD
-    je .next_outer
+    je .skip_outer
     cmp al, ESTATE_FLAT
-    je .next_outer
+    jne .outer_alive
+.skip_outer:
+    jmp .next_outer
 
+.outer_alive:
     mov di, si
     add di, ENEMY_REC_SIZE
     mov bx, cx                      ; inner loop count
@@ -399,10 +413,13 @@ update_enemies:
 .inner_pair:
     mov ah, [di + ENEMY_STATE]
     cmp ah, ESTATE_DEAD
-    je .next_inner
+    je .skip_inner
     cmp ah, ESTATE_FLAT
-    je .next_inner
+    jne .inner_alive
+.skip_inner:
+    jmp .next_inner
 
+.inner_alive:
     push word [si + ENEMY_X]
     push word [si + ENEMY_Y]
     push word ENEMY_W
@@ -413,7 +430,7 @@ update_enemies:
     push word ENEMY_H
     call check_aabb
     test ax, ax
-    jz .next_inner
+    jz .skip_inner
 
     mov al, [si + ENEMY_STATE]
     mov ah, [di + ENEMY_STATE]
@@ -461,12 +478,15 @@ update_enemies:
 .next_inner:
     add di, ENEMY_REC_SIZE
     dec bx
-    jnz .inner_pair
+    jz .next_outer
+    jmp .inner_pair
 
 .next_outer:
     add si, ENEMY_REC_SIZE
     dec cx
-    jnz .outer_pair
+    jz .pairs_done
+    jmp .outer_pair
+.pairs_done:
 
     pop di
     pop si
@@ -502,14 +522,17 @@ resolve_hero_enemies:
 .loop:
     mov al, [si + ENEMY_STATE]
     cmp al, ESTATE_DEAD
-    je .next
+    je .skip_hero_enemy
     cmp al, ESTATE_FLAT
-    je .next
+    je .skip_hero_enemy
     cmp al, ESTATE_SLEEP
-    je .next
+    je .skip_hero_enemy
     cmp byte [si + ENEMY_GRACE], 0
-    jne .next
+    je .check_hero_aabb
+.skip_hero_enemy:
+    jmp .next
 
+.check_hero_aabb:
     push bx
     push word [hero_y]
     push word HERO_HITBOX_W
@@ -520,7 +543,7 @@ resolve_hero_enemies:
     push word ENEMY_H
     call check_aabb
     test ax, ax
-    jz .next
+    jz .skip_hero_enemy
 
     cmp byte [si + ENEMY_STATE], ESTATE_SHELL_IDLE
     je .kick_shell
@@ -529,10 +552,13 @@ resolve_hero_enemies:
     push word [si + ENEMY_Y]
     call check_stomp
     test ax, ax
-    jz .side_hit
+    jnz .handle_stomp
+    jmp .side_hit
+.handle_stomp:
 
     ; --- Stomp! ---
     call award_stomp_points
+    mov byte [hero_on_ground], 0
     mov word [hero_vy], STOMP_BOUNCE_SPEED
     cmp byte [key_jump_pressed], 0
     je .stomp_enemy_state
@@ -576,6 +602,7 @@ resolve_hero_enemies:
     call check_stomp
     test ax, ax
     jz .next
+    mov byte [hero_on_ground], 0
     mov word [hero_vy], STOMP_BOUNCE_SPEED
     cmp byte [key_jump_pressed], 0
     je .next
@@ -629,24 +656,24 @@ draw_enemies:
     cmp bx, SCREEN_WIDTH
     jge .next_draw
 
-    ; Select sprite address
+    ; Select sprite address (from sprdata.inc)
     cmp byte [si + ENEMY_TYPE], ENEMY_KOOPA
     je .select_koopa
 
-    mov ax, goomba_walk
+    mov ax, spr_walker_a
     cmp byte [si + ENEMY_STATE], ESTATE_FLAT
     jne .do_draw
-    mov ax, goomba_flat
+    mov ax, spr_walker_flat
     jmp .do_draw
 
 .select_koopa:
-    mov ax, koopa_walk
+    mov ax, spr_turtle
     cmp byte [si + ENEMY_STATE], ESTATE_SHELL_IDLE
     je .use_shell
     cmp byte [si + ENEMY_STATE], ESTATE_SHELL_SLIDE
     jne .do_draw
 .use_shell:
-    mov ax, koopa_shell
+    mov ax, spr_shell
 
 .do_draw:
     push bx                         ; screen_x
