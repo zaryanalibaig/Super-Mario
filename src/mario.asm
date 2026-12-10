@@ -15,6 +15,7 @@ jmp start
     %include "physics.inc"
     %include "collis~1.inc"
     %include "enemies.inc"
+    %include "blocks.inc"
 
 start:
     ; Initialize segment registers.
@@ -39,6 +40,7 @@ start:
     call reset_map
     call reset_view
     call reset_enemies
+    call reset_mushrooms
 
 .physics_test_loop:
     ; 1. Pace loop at ~35 FPS (two 70 Hz VGA vertical retraces = ~28.5 ms/frame)
@@ -54,14 +56,19 @@ start:
     je .run_physics
     call reset_view
     call reset_enemies
+    call reset_mushrooms
 
 .run_physics:
     call sync_input_keys
     call update_player_physics
     call move_hero_x
     call move_hero_y
+    call handle_block_hit
+    call collect_map_coins
     call update_enemies
+    call update_mushrooms
     call resolve_hero_enemies
+    call resolve_hero_mushrooms
 
     cmp byte [hero_invuln_timer], 0
     je .after_invuln
@@ -81,6 +88,7 @@ start:
     call reset_map
     call reset_view
     call reset_enemies
+    call reset_mushrooms
 .after_events:
 
     call update_camera
@@ -93,6 +101,7 @@ start:
     call drawLevel_scrolled
     pop es
 
+    call draw_mushrooms
     call draw_enemies
 
     ; Blink Mario on alternate frames while invulnerable

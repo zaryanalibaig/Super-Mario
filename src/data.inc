@@ -148,6 +148,21 @@ initial_enemies:
 stomp_points_table:
     dw 100, 200, 400, 500, 800, 1000, 2000, 4000, 5000, 8000
 
+; MUSHROOM POWER-UP DATA (Module 12)
+MUSH_ACTIVE         equ 0           ; db: 0 = inactive, 1 = active
+MUSH_DIR            equ 1           ; db: DIR_RIGHT (0) or DIR_LEFT (1)
+MUSH_X              equ 2           ; dw: world X (whole pixels)
+MUSH_X_FRAC         equ 4           ; db: world X fraction
+MUSH_Y_FRAC         equ 5           ; db: world Y fraction
+MUSH_Y              equ 6           ; dw: world Y (whole pixels)
+MUSH_VY             equ 8           ; dw: vertical velocity (signed 8.8)
+
+mushrooms_table:    times (MAX_MUSHROOMS * MUSH_REC_SIZE) db 0
+
+popup_coin_timer    db 0            ; frames remaining for ?-block pop-up coin
+popup_coin_x        dw 0            ; world X of pop-up coin
+popup_coin_y        dw 0            ; world Y of pop-up coin
+
 LEVEL_PIXEL_WIDTH   equ LEVEL_WIDTH * TILE_WIDTH
 MAX_CAMERA_X        equ LEVEL_PIXEL_WIDTH - SCREEN_WIDTH
 WORLD_MAX_X         equ LEVEL_PIXEL_WIDTH - 16

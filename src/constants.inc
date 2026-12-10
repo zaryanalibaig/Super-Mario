@@ -154,6 +154,11 @@ FLAT_GOOMBA_FRAMES  equ 35          ; ~1 s at 35 FPS
 SHELL_GRACE_FRAMES  equ 8           ; frames shell ignores Mario after kick
 INVULN_FRAMES       equ 70          ; ~2 s invulnerability at 35 FPS
 
+; Blocks & Power-ups constants (Module 12)
+MUSHROOM_SPEED      equ 0100h       ; 1.0 px/frame
+MAX_MUSHROOMS       equ 4
+MUSH_REC_SIZE       equ 12
+
 ; Flagpole zone scores
 FLAG_SCORE_TOP      equ 5000        ; rows 2-3
 FLAG_SCORE_4        equ 2000        ; row 4
