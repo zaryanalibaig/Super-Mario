@@ -153,3 +153,5 @@ MAX_CAMERA_X        equ LEVEL_PIXEL_WIDTH - SCREEN_WIDTH
 WORLD_MAX_X         equ LEVEL_PIXEL_WIDTH - 16
 CAMERA_FOLLOW_X     equ 160
 HERO_START_X        equ 32
+
+hero_anim_timer db 0  ; frame counter for run animation

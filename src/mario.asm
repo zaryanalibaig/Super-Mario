@@ -8,6 +8,7 @@ jmp start
     %include "video.inc"
     %include "level.inc"
     %include "sprite.inc"
+    %include "sprdata.inc"
     %include "camera.inc"
     %include "buffer.inc"
     %include "keyboard.inc"
@@ -26,6 +27,7 @@ start:
     call Validate_map
     mov ax, 0x0013              ; VGA mode 13h
     int 0x10
+    call set_sprite_palette     ; Load palette registers 32..48
 
     ; --- Module 7 + Module 9 interactive loop (boots straight into level) ---
     call alloc_buffer
@@ -89,21 +91,61 @@ start:
     push es
     mov es, [frame_seg]
     call drawLevel_scrolled
-    pop es
-    call draw_enemies
 
-    ; Blink Mario on alternate frames while invulnerable
-    test byte [hero_invuln_timer], 1
-    jnz .present_frame
+    ; --- Select hero sprite and draw flags (Small vs Super, Stand/Run/Jump) ---
+    mov bx, [hero_face]             ; bit 0 = 0 (right) or 1 (left/mirrored)
+    cmp byte [hero_form], HERO_FORM_SUPER
+    je .select_super_sprite
 
-    push es
-    mov es, [frame_seg]
+.select_small_sprite:
+    cmp byte [hero_on_ground], 0
+    jne .small_on_ground
+    mov si, spr_small_jump
+    jmp .draw_hero
+.small_on_ground:
+    cmp word [hero_vx], 0
+    jne .small_moving
+    mov byte [hero_anim_timer], 0
+    mov si, spr_small_stand
+    jmp .draw_hero
+.small_moving:
+    inc byte [hero_anim_timer]
+    test byte [hero_anim_timer], 04h ; toggle every 4 ticks
+    jz .small_run_frame
+    mov si, spr_small_stand
+    jmp .draw_hero
+.small_run_frame:
+    mov si, spr_small_run
+    jmp .draw_hero
+
+.select_super_sprite:
+    or bx, 2                        ; bit 1 = 1 -> 32 rows tall in drawsprite
+    cmp byte [hero_on_ground], 0
+    jne .super_on_ground
+    mov si, spr_super_jump
+    jmp .draw_hero
+.super_on_ground:
+    cmp word [hero_vx], 0
+    jne .super_moving
+    mov byte [hero_anim_timer], 0
+    mov si, spr_super_stand
+    jmp .draw_hero
+.super_moving:
+    inc byte [hero_anim_timer]
+    test byte [hero_anim_timer], 04h ; toggle every 4 ticks
+    jz .super_run_frame
+    mov si, spr_super_stand
+    jmp .draw_hero
+.super_run_frame:
+    mov si, spr_super_run
+
+.draw_hero:
     mov ax, [hero_x]
     sub ax, [camera_x]
     push ax                         ; screen x
     push word [hero_y]              ; screen y
-    push word hero_stand1           ; sprite
-    push word [hero_face]           ; flags (mirror bit 0)
+    push si                         ; selected sprite address
+    push bx                         ; flags (bit 0 = mirror, bit 1 = 32px tall)
     call drawsprite
     pop es
 
@@ -130,7 +172,6 @@ ExitToDos:
     int 0x21
 
 
-; Preserved Module 2 & 3 startup verification routine (call if needed)
 run_legacy_tests:
     mov ax, 0xA000
     mov es, ax
