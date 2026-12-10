@@ -34,8 +34,12 @@ update_player_physics:
     mov word [hero_face], 1         ; face left (mirror sprite)
     mov ax, [hero_vx]
     cmp ax, 0
-    jle .accel_left
+    je .start_left
+    jl .accel_left
     sub ax, BRAKE_ACCEL             ; braking from rightward motion
+    jmp .clamp_left
+.start_left:
+    mov ax, -0100h                  ; instant 1.0 px/frame initial step
     jmp .clamp_left
 .accel_left:
     sub ax, WALK_ACCEL
@@ -50,8 +54,12 @@ update_player_physics:
     mov word [hero_face], 0         ; face right
     mov ax, [hero_vx]
     cmp ax, 0
-    jge .accel_right
+    je .start_right
+    jg .accel_right
     add ax, BRAKE_ACCEL             ; braking from leftward motion
+    jmp .clamp_right
+.start_right:
+    mov ax, 0100h                   ; instant 1.0 px/frame initial step
     jmp .clamp_right
 .accel_right:
     add ax, WALK_ACCEL

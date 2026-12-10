@@ -93,20 +93,28 @@ keyboard_isr:
     mov ds, ax
 
     in al, 60h                      ; read scan code from keyboard controller
+    mov bl, al                      ; save scan code in BL
+
+    ; Acknowledge receipt to keyboard controller (toggle bit 7 of port 61h)
+    in al, 61h
+    or al, 80h
+    out 61h, al
+    and al, 7Fh
+    out 61h, al
+
+    mov al, bl                      ; restore scan code
     cmp al, 0E0h                    ; extended key prefix (arrow keys, etc.)
     je .eoi                         ; ignore prefix byte; process next byte
 
     test al, 80h                    ; bit 7 set => key release
     jnz .released
 
-    mov bl, al
     xor bh, bh
     mov byte [key_state + bx], 1
     jmp .eoi
 
 .released:
-    and al, 7Fh                     ; mask bit 7 -> 0..127 index
-    mov bl, al
+    and bl, 7Fh                     ; mask bit 7 -> 0..127 index
     xor bh, bh
     mov byte [key_state + bx], 0
 

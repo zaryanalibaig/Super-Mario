@@ -36,24 +36,10 @@ start:
     call reset_map
     call reset_view
 
-    push es
-    mov ax, 0040h
-    mov es, ax
-    mov ax, [es:006Ch]
-    mov [temp_last_tick], ax
-    pop es
-
 .physics_test_loop:
-    ; 1. Wait for next BIOS timer tick (0040h:006Ch, ~18.2 Hz)
-    push es
-    mov ax, 0040h
-    mov es, ax
-.wait_tick:
-    mov ax, [es:006Ch]
-    cmp ax, [temp_last_tick]
-    je .wait_tick
-    mov [temp_last_tick], ax
-    pop es
+    ; 1. Pace loop at ~35 FPS (two 70 Hz VGA vertical retraces = ~28.5 ms/frame)
+    call wait_retrace
+    call wait_retrace
 
     ; 2. Read real-time multi-key state from INT 09h key_state table
     cmp byte [key_state + KEY_ESCAPE], 0
@@ -99,7 +85,6 @@ start:
     call drawsprite
     pop es
 
-    call wait_retrace
     call present_buffer
     jmp .physics_test_loop
 
