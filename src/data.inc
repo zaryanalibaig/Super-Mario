@@ -170,3 +170,12 @@ CAMERA_FOLLOW_X     equ 160
 HERO_START_X        equ 32
 
 hero_anim_timer db 0  ; frame counter for run animation
+
+old_int08           dd 0            ; original timer vector (offset, then segment)
+timer_installed     dw 0            ; 1 while our handler is installed
+timer_ticks         dw 0            ; incremented 30 times a second by timer_isr
+bios_acc            dw 0            ; running total of timer counts (for chaining)
+clock_last_tick     dw 0            ; timer_ticks at the last update_clock
+clock_sub_ticks     dw 0            ; ticks counted towards the next second
+time_left           dw CLOCK_START_TIME ; level clock in seconds
+frame_last_tick     dw 0            ; timer_ticks of the previous frame (wait_for_tick)

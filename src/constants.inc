@@ -111,17 +111,16 @@ HERO_HITBOX_W       equ 12
 HERO_SMALL_H        equ 16
 HERO_SUPER_H        equ 32
 
-; Physics constants (8.8 fixed point, ~35 FPS reference)
-WALK_ACCEL          equ 0070h       ; 0.4375 px/frame
-BRAKE_ACCEL         equ 0080h       ; 0.50 px/frame (reversing direction)
-FRICTION            equ 0030h       ; 0.1875 px/frame
-MAX_WALK_SPEED      equ 0280h       ; 2.5 px/frame
-MAX_RUN_SPEED       equ 0380h       ; 3.5 px/frame
-GRAVITY             equ 0040h       ; 0.25 px/frame
-JUMP_START_SPEED    equ 0FA80h      ; -5.5 px/frame
-JUMP_CUTOFF_SPEED   equ 0FE00h      ; -2.0 px/frame
-MAX_FALL_SPEED      equ 0400h       ; 4.0 px/frame
-STOMP_BOUNCE_SPEED  equ 0FD00h      ; -3.0 px/frame
+WALK_ACCEL          equ 0020h
+BRAKE_ACCEL         equ 0030h
+FRICTION            equ 0010h 
+MAX_WALK_SPEED      equ 0180h 
+MAX_RUN_SPEED       equ 0280h 
+GRAVITY             equ 0040h 
+JUMP_START_SPEED    equ 0FA80h
+JUMP_CUTOFF_SPEED   equ 0FE00h 
+MAX_FALL_SPEED      equ 0400h
+STOMP_BOUNCE_SPEED  equ 0FD00h 
 
 ; Hero hitbox and collision constants
 HERO_HITBOX_OX      equ 2           ; horizontal offset of 12 px hitbox inside 16 px sprite
@@ -150,9 +149,9 @@ GOOMBA_SPEED        equ 0080h       ; 0.5 px/frame
 KOOPA_SPEED         equ 00C0h       ; 0.75 px/frame
 SHELL_SLIDE_SPEED   equ 0300h       ; 3.0 px/frame
 
-FLAT_GOOMBA_FRAMES  equ 35          ; ~1 s at 35 FPS
+FLAT_GOOMBA_FRAMES  equ 30         ; ~1 s at 35 FPS
 SHELL_GRACE_FRAMES  equ 8           ; frames shell ignores Mario after kick
-INVULN_FRAMES       equ 70          ; ~2 s invulnerability at 35 FPS
+INVULN_FRAMES       equ 60         ; ~2 s invulnerability at 35 FPS
 
 ; Blocks & Power-ups constants (Module 12)
 MUSHROOM_SPEED      equ 0100h       ; 1.0 px/frame

@@ -128,6 +128,26 @@ drawLevel_scrolled:
     pop ax
 
 .draw_tile_sprite:
+    ; Fast path: an opaque tile that lies fully on the screen is copied with
+    ; REP MOVSW (about 25 times faster than drawsprite's per-pixel loop).
+    ; Tiles with transparent pixels (coin, pipes, flag pole) and tiles cut off
+    ; at the screen edge still go through drawsprite.
+    cmp ax, 0
+    jl .tile_slow
+    cmp ax, SCREEN_WIDTH - 16
+    jg .tile_slow
+    cmp cx, TILE_COIN
+    je .tile_slow
+    cmp cx, TILE_FLAG_POLE
+    je .tile_slow
+    cmp cx, TILE_PIPE_TOP_LEFT
+    jb .tile_fast
+    cmp cx, TILE_PIPE_BODY_RIGHT
+    jbe .tile_slow
+.tile_fast:
+    call blit_tile16                ; AX = x, DX = y, BX = tile data
+    jmp .next_col
+.tile_slow:
     push ax                         ; screen x (signed, clipped by drawsprite)
     push dx                         ; screen y
     push bx                         ; sprite address
@@ -136,7 +156,8 @@ drawLevel_scrolled:
     jmp .next_col
 
 .draw_solid_sky:
-    call .draw_sky_cell
+    ; Sky tiles are not drawn at all: the frame buffer is cleared to the sky
+    ; colour (tile_colours[TILE_SKY]) at the start of every frame.
 
 .next_col:
     inc di
@@ -194,5 +215,43 @@ drawLevel_scrolled:
     call fill_rect
 .sky_done:
     pop bx
+    pop ax
+    ret
+
+
+; Name:      blit_tile16
+; Purpose:   copy an opaque 16 x 16 tile into the frame buffer with one REP MOVSW
+;            per row. No clipping and no transparency: the tile must lie fully
+;            on the screen and must not contain colour 0.
+; Inputs:    AX = screen x (0..SCREEN_WIDTH-16), DX = screen y, BX = tile data
+;            ES = destination segment
+; Outputs:   none
+; Registers: none changed
+blit_tile16:
+    push ax
+    push cx
+    push si
+    push di
+
+    mov di, dx
+    shl di, 8                       ; y * 256
+    mov cx, dx
+    shl cx, 6                       ; y * 64
+    add di, cx
+    add di, ax                      ; DI = y * 320 + x
+    mov si, bx                      ; SI = tile data (DS:SI)
+    mov cx, 16                      ; 16 rows
+    cld
+.row:
+    push cx
+    mov cx, 8                       ; 16 pixels = 8 words
+    rep movsw
+    pop cx
+    add di, SCREEN_WIDTH - 16       ; start of the next row
+    loop .row
+
+    pop di
+    pop si
+    pop cx
     pop ax
     ret
