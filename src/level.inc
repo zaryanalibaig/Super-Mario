@@ -1,7 +1,13 @@
-; getTile gets the px and py as parameters and return the tile 
-; only ax is used bacause it is needed to return the value and 
-; calculates the pixel location then uses the that to move the tile
-; in al and set ah to 0 
+; =============================================================================
+; Module 3: Level Map and Tile Drawing
+; =============================================================================
+
+; Name:      getTile
+; Purpose:   Return the tile code at world pixel coordinates (px, py) from
+;            working_map (returns TILE_SKY if out of bounds).
+; Inputs:    stack: [bp+6] = px (word), [bp+4] = py (word)
+; Outputs:   AX = tile code (0..12)
+; Registers: AX changed; all others preserved
 getTile:
 push bp
 mov bp,sp
@@ -50,6 +56,12 @@ pop bp
 
 ret 4
 
+; Name:      Validate_map
+; Purpose:   Verify that original_map is exactly LEVEL_SIZE (720) bytes;
+;            exits to DOS with code 1 if the map size is invalid.
+; Inputs:    original_map, original_map_end
+; Outputs:   none
+; Registers: none changed
 Validate_map:
 push ax
 mov ax, original_map_end

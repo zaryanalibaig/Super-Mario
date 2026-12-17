@@ -29,14 +29,13 @@ jmp start
     %include "timer.inc"
     %include "physics.inc"
     %include "collis~1.inc"         ; (rename to 8.3 names such as collide.inc)
+    %include "hud.inc"
     %include "enemies.inc"
     %include "blocks.inc"
 
 KEY_R               equ 13h         ; scan codes of the debug keys
 KEY_T               equ 14h
 KEY_C               equ 2Eh
-CLOCK_BAR_COLOUR    equ 0Eh         ; yellow
-CLOCK_BAR_HEIGHT    equ 4
 
 start:
     ; ---- Set up segment registers and the stack -------------------------
@@ -67,6 +66,7 @@ start:
     call reset_view
     call reset_enemies
     call reset_mushrooms
+    call reset_hud_stats
 
 ; ---------------------------------------------------------------------------
 ; Frame loop (Section 5.13): wait for the tick, read keys, update, draw, show
@@ -160,30 +160,7 @@ start:
 
     call draw_mushrooms
     call draw_enemies
-
-    ; Temporary clock bar (one pixel per second) until the HUD exists
-    push es
-    mov es, [frame_seg]
-    cmp word [time_left], 0
-    je .no_clock_bar
-    push word 0                     ; x
-    push word 0                     ; y
-    push word [time_left]           ; width = seconds left
-    push word CLOCK_BAR_HEIGHT
-    push word CLOCK_BAR_COLOUR
-    call fill_rect
-.no_clock_bar:
-    mov ax, [fps_shown]             ; red bar: 8 pixels per frame per second
-    shl ax, 3
-    jz .no_fps_bar
-    push word 0
-    push word 6
-    push ax
-    push word 3
-    push word 0Ch
-    call fill_rect
-.no_fps_bar:
-    pop es
+    call draw_hud
 
     ; Blink Mario on alternate frames while invulnerable
     test byte [hero_invuln_timer], 1
@@ -241,5 +218,6 @@ reset_level_now:
     call reset_view
     call reset_enemies
     call reset_mushrooms
+    call reset_hud_stats
     call clock_reset
     ret

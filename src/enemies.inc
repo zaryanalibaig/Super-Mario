@@ -32,40 +32,6 @@ reset_enemies:
     ret
 
 
-; Name:      add_score
-; Purpose:   Add 16-bit points to 32-bit game_score using ADD/ADC and clamp
-;            to MAX_SCORE (999,999 = 000F423Fh).
-; Inputs:    stack: [bp+4] = points (word, unsigned)
-; Outputs:   updates 32-bit game_score
-; Registers: none changed
-add_score:
-    push bp
-    mov bp, sp
-    push ax
-    push dx
-
-    mov ax, [bp+4]
-    add [game_score], ax
-    adc word [game_score + 2], 0
-
-    ; Clamp to 999,999 (000Fh : 423Fh)
-    mov dx, [game_score + 2]
-    cmp dx, 000Fh
-    jb .done
-    ja .clamp
-    cmp word [game_score], 423Fh
-    jbe .done
-.clamp:
-    mov word [game_score], 423Fh
-    mov word [game_score + 2], 000Fh
-
-.done:
-    pop dx
-    pop ax
-    pop bp
-    ret 2
-
-
 ; Name:      award_stomp_points
 ; Purpose:   Award points from stomp_points_table based on hero_stomp_chain,
 ;            or +1 life at 11+ consecutive stomps, then increment chain.
