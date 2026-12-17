@@ -163,6 +163,26 @@ popup_coin_timer    db 0            ; frames remaining for ?-block pop-up coin
 popup_coin_x        dw 0            ; world X of pop-up coin
 popup_coin_y        dw 0            ; world Y of pop-up coin
 
+; GAME STATE MACHINE & SCREEN DATA (Module 14)
+title_selection     db 0            ; 0 = START GAME, 1 = EXIT
+state_timer         dw 0            ; frame countdown for DYING / LIFE_LOST / WIN_SEQ
+death_is_pit        db 0            ; 1 if pit death (skip upward hop)
+win_time_bonus      dw 0            ; time_left * 50 displayed on Level Complete
+win_pre_score       dd 0            ; score before time bonus
+
+; Edge-triggered key states for menus and state transitions
+prev_key_up         db 0
+prev_key_down       db 0
+prev_key_enter      db 0
+prev_key_esc        db 0
+prev_key_p          db 0
+
+edge_up             db 0
+edge_down           db 0
+edge_enter          db 0
+edge_esc            db 0
+edge_p              db 0
+
 LEVEL_PIXEL_WIDTH   equ LEVEL_WIDTH * TILE_WIDTH
 MAX_CAMERA_X        equ LEVEL_PIXEL_WIDTH - SCREEN_WIDTH
 WORLD_MAX_X         equ LEVEL_PIXEL_WIDTH - 16

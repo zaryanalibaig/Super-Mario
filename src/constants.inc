@@ -158,6 +158,23 @@ MUSHROOM_SPEED      equ 0100h       ; 1.0 px/frame
 MAX_MUSHROOMS       equ 4
 MUSH_REC_SIZE       equ 12
 
+; Game states (Module 14)
+STATE_TITLE         equ 0
+STATE_PLAYING       equ 1
+STATE_PAUSED        equ 2
+STATE_DYING         equ 3
+STATE_LIFE_LOST     equ 4
+STATE_WIN_SEQ       equ 5
+STATE_LEVEL_COMPLETE equ 6
+STATE_GAME_OVER     equ 7
+STATE_EXIT          equ 8
+
+DYING_FRAMES        equ 45          ; ~1.5 s at 30 FPS
+LIFE_LOST_FRAMES    equ 60          ; ~2.0 s at 30 FPS
+WIN_SLIDE_FRAMES    equ 30          ; ~1.0 s slide down flagpole
+WIN_WALK_FRAMES     equ 30          ; ~1.0 s walk to castle
+DEATH_HOP_VY        equ 0FB80h      ; -4.5 px/frame upward hop (~48 px)
+
 ; Flagpole zone scores
 FLAG_SCORE_TOP      equ 5000        ; rows 2-3
 FLAG_SCORE_4        equ 2000        ; row 4

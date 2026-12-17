@@ -222,8 +222,6 @@ update_enemies:
     jmp .apply_gravity
 
 .check_koopa_edge_right:
-    cmp byte [si + ENEMY_TYPE], ENEMY_KOOPA
-    jne .done_right
     cmp byte [si + ENEMY_STATE], ESTATE_WALK
     jne .done_right
     ; Only turn at ledge if currently supported by ground below center
@@ -287,8 +285,6 @@ update_enemies:
     jmp .apply_gravity
 
 .check_koopa_edge_left:
-    cmp byte [si + ENEMY_TYPE], ENEMY_KOOPA
-    jne .apply_gravity
     cmp byte [si + ENEMY_STATE], ESTATE_WALK
     jne .apply_gravity
     mov ax, [si + ENEMY_X]

@@ -146,6 +146,14 @@ draw_char:
     je .colon
     cmp al, '!'
     je .bang
+    cmp al, '>'
+    je .gt
+    cmp al, '='
+    je .eq
+    cmp al, '+'
+    je .plus
+    cmp al, '/'
+    je .slash
 .space:
     mov si, font_5x7 + (36 * 7)
     ret
@@ -166,6 +174,18 @@ draw_char:
     jmp .calc_offset
 .colon:
     mov al, 40
+    jmp .calc_offset
+.gt:
+    mov al, 41
+    jmp .calc_offset
+.eq:
+    mov al, 42
+    jmp .calc_offset
+.plus:
+    mov al, 43
+    jmp .calc_offset
+.slash:
+    mov al, 44
 .calc_offset:
     xor ah, ah
     mov bx, 7
@@ -587,3 +607,7 @@ font_5x7:
     db 00000b, 00000b, 10001b, 01010b, 00100b, 01010b, 10001b ; 'x'
     db 00100b, 00100b, 00100b, 00100b, 00100b, 00000b, 00100b ; '!'
     db 00000b, 00100b, 00100b, 00000b, 00100b, 00100b, 00000b ; ':'
+    db 10000b, 01000b, 00100b, 00010b, 00100b, 01000b, 10000b ; '>'
+    db 00000b, 00000b, 11111b, 00000b, 11111b, 00000b, 00000b ; '='
+    db 00000b, 00100b, 00100b, 11111b, 00100b, 00100b, 00000b ; '+'
+    db 00001b, 00010b, 00100b, 00100b, 01000b, 10000b, 00000b ; '/'
